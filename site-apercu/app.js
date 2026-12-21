@@ -29,7 +29,8 @@ function onScroll() {
   const h = document.documentElement, max = h.scrollHeight - innerHeight;
   prog.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
   hd.classList.toggle('sc', scrollY > 8);
-  fcta.classList.toggle('on', scrollY > innerHeight * .8 && !devisVisible);
+  const hr = document.querySelector('.js-mreveal .hero');
+  fcta.classList.toggle('on', scrollY > innerHeight * .8 && !devisVisible && !(hr && hr.getBoundingClientRect().bottom > innerHeight * .3));
 }
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
@@ -285,4 +286,65 @@ $$('.yr').forEach(y => y.textContent = new Date().getFullYear());
     return () => { sec.classList.remove('js-pin'); document.documentElement.classList.remove('js-reveal'); };
   });
   window.addEventListener('load', () => ScrollTrigger.refresh());
+})();
+
+/* Mobile : l'immeuble se dévoile au défilement (sans épinglage) */
+(function () {
+  const hero = document.querySelector('.hero'), ph = document.getElementById('hphoto');
+  if (!hero || !ph || !hero.querySelector('.rcaps')) return;
+  const mq = matchMedia('(max-width: 900px) and (prefers-reduced-motion: no-preference)');
+  const caps = [...hero.querySelectorAll('.rcap')];
+  const order = ['incendie', 'video', 'acces', 'interphonie', 'intrusion'];
+  const page = { incendie: 'incendie.html', video: 'videosurveillance.html', acces: 'controle-acces.html', interphonie: 'interphonie.html', intrusion: 'anti-intrusion.html' };
+  const lys = order.map(k => hero.querySelector('.ly[data-ly="' + k + '"]'));
+  const pins = order.map(k => hero.querySelector('.pin[href="' + page[k] + '"]'));
+  hero.querySelectorAll('.hlayers .draw').forEach(p => p.setAttribute('pathLength', 1));
+  let cur = -2, raf = 0;
+  function set(i) {
+    if (i === cur) return; cur = i;
+    hero.classList.toggle('mscan', i >= 0);
+    caps.forEach((c, n) => c.classList.toggle('cur', n === i));
+    order.forEach((k, n) => {
+      const step = n + 1, on = i === step, past = i > step || i === 6;
+      lys[n].classList.toggle('on', on || i === 6); lys[n].classList.toggle('past', past && i !== 6);
+      if (pins[n]) pins[n].classList.toggle('lit', i >= step);
+    });
+  }
+  function tick() {
+    raf = 0; const line = innerHeight * .62; let i = -1;
+    caps.forEach((c, n) => { if (c.getBoundingClientRect().top < line) i = n; });
+    set(i);
+  }
+  const hh = () => document.documentElement.style.setProperty('--hh', (document.getElementById('hd') || {}).offsetHeight + 'px');
+  const onS = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  function apply() {
+    const on = mq.matches;
+    document.documentElement.classList.toggle('js-mreveal', on);
+    if (on) { hh(); addEventListener('scroll', onS, { passive: true }); addEventListener('resize', hh); cur = -2; tick(); }
+    else { removeEventListener('scroll', onS); hero.classList.remove('mscan'); lys.forEach(l => l && l.classList.remove('on', 'past')); caps.forEach(c => c.classList.remove('cur')); }
+  }
+  mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
+  apply();
+})();
+
+/* Carrousels tactiles : points de position */
+(function () {
+  const mq = matchMedia('(max-width: 900px)');
+  [['#metiers .mg', '.mc'], ['#parcours .pviewport', '.pstep']].forEach(([sel, it]) => {
+    const box = document.querySelector(sel); if (!box) return;
+    const items = [...box.querySelectorAll(it)]; if (items.length < 2) return;
+    const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true');
+    dots.innerHTML = items.map(() => '<i></i>').join('');
+    box.after(dots);
+    const ds = [...dots.children];
+    const upd = () => {
+      const scrollable = box.scrollWidth > box.clientWidth + 4;
+      dots.style.display = scrollable ? '' : 'none'; if (!scrollable) return;
+      const x = box.getBoundingClientRect().left + box.clientWidth * .35; let k = 0;
+      items.forEach((el, n) => { if (el.getBoundingClientRect().left <= x) k = n; });
+      ds.forEach((d, n) => d.classList.toggle('on', n === k));
+    };
+    box.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
+    addEventListener('resize', upd); mq.addEventListener && mq.addEventListener('change', upd); upd();
+  });
 })();

@@ -671,3 +671,66 @@ p{text-wrap:pretty}
 .js-reveal .hero .hg{align-items:center}
 .js-reveal .hero .ht{align-self:center}
 .rcap{top:0;bottom:0;margin-top:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+
+/* ===== V8 : mobile au niveau de l'ordinateur ===== */
+/* Accueil : la photo reste en haut de l'écran et les technologies s'allument une à une */
+.js-mreveal .hero{overflow:clip;padding-bottom:0}
+.js-mreveal .hero .hg{display:flex;flex-direction:column}
+.js-mreveal .hero .ht{display:contents}
+.js-mreveal .hero h1{order:1}.js-mreveal .hero .lead{order:2}.js-mreveal .hero .hintro{order:3}
+.js-mreveal #hphoto{order:4;position:sticky;top:var(--hh,64px);z-index:3;margin:32px calc(-1 * var(--gut)) 0;background:var(--nuit);will-change:auto;transform:none!important}
+.js-mreveal #hphoto>img:first-child{-webkit-mask-image:none;mask-image:none;transition:filter 1s var(--ease)}
+.js-mreveal #hphoto::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:linear-gradient(180deg,transparent,var(--nuit));z-index:4;pointer-events:none}
+.js-mreveal .hscan,.js-mreveal .hlayers{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.js-mreveal .hscan{z-index:1;mix-blend-mode:screen;opacity:0;clip-path:inset(0 100% 0 0);transition:clip-path 1.6s var(--ease),opacity .6s}
+.js-mreveal .hline{display:block;position:absolute;top:8%;bottom:8%;left:0;width:2px;z-index:2;opacity:0;background:linear-gradient(180deg,transparent,#fff 20%,#F05A9C 50%,#fff 80%,transparent);box-shadow:0 0 14px 3px rgba(240,90,156,.6)}
+.js-mreveal .hlayers{z-index:2;overflow:visible}
+.js-mreveal .hpins{z-index:3}
+.js-mreveal .ly{transition:opacity .6s var(--ease),visibility 0s linear .6s}
+.js-mreveal .ly .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s var(--ease) .1s}
+.js-mreveal .ly.on,.js-mreveal .ly.past{visibility:visible;opacity:1;transition:opacity .6s var(--ease)}
+.js-mreveal .ly.past{opacity:.35}
+.js-mreveal .ly.on .draw,.js-mreveal .ly.past .draw{stroke-dashoffset:0}
+.js-mreveal .pin{transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.js-mreveal .hero.mscan .pin{opacity:0;pointer-events:none}
+.js-mreveal .hero.mscan .pin.lit{opacity:1;pointer-events:auto}
+.js-mreveal .hero.mscan #hphoto>img:first-child{filter:brightness(.32) saturate(.15) contrast(1.05)}
+.js-mreveal .hero.mscan .hscan{opacity:.85;clip-path:inset(0 0 0 0)}
+.js-mreveal .hero.mscan .hline{animation:mline 1.6s var(--ease) forwards}
+@keyframes mline{0%{left:0;opacity:1}90%{opacity:1}100%{left:100%;opacity:0}}
+.js-mreveal .rcaps{order:5;display:block;position:relative;z-index:1;padding:8px 0 clamp(48px,10vh,96px)}
+.js-mreveal .rcap{position:relative;inset:auto;visibility:visible;opacity:.28;min-height:56vh;padding:32px 0;justify-content:center;transform:translateY(16px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.js-mreveal .rcap.cur{opacity:1;transform:none}
+.js-mreveal .rcap.rend{min-height:0;padding-top:48px}
+.js-mreveal .rintro span{font-size:clamp(28px,8vw,40px);max-width:14ch}
+.js-mreveal .rcap .rh{font-size:clamp(26px,7vw,34px);gap:12px;margin:10px 0 12px}
+.js-mreveal .rcap .rh .ic{width:30px;height:30px}
+.js-mreveal .rcap p{font-size:17px;max-width:32ch}
+.js-mreveal .rend .rh{font-size:clamp(30px,8.4vw,42px)}
+.js-mreveal .rend .cta{flex-wrap:wrap}
+.js-mreveal #visite{display:none}
+
+/* Carrousels tactiles (métiers, parcours) */
+.dots{display:flex;justify-content:center;gap:8px;margin-top:24px}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .35s var(--ease),background .35s}
+.dots i.on{width:22px;background:var(--mag)}
+.parcours .dots i{background:rgba(255,255,255,.2)}.parcours .dots i.on{background:var(--mag)}
+@media(max-width:900px){
+ .pviewport{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);padding-inline:var(--gut)}
+ .ptrack{flex-direction:row;width:max-content;gap:14px}
+ .pstep{flex:0 0 min(78vw,360px);min-height:400px;padding:30px 26px 32px}
+ .pnum{font-size:64px;margin-bottom:auto}
+ .pbar{display:none}
+}
+@media(max-width:600px){
+ .mg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:16px;margin-inline:calc(-1 * var(--gut));padding-inline:var(--gut);scroll-padding-inline:var(--gut)}
+ .mg::-webkit-scrollbar{display:none}
+ .mg .mc{flex:0 0 82%;scroll-snap-align:start}
+ .mg .mc.tele{flex-basis:82%}
+ .band{padding-block:clamp(72px,18vw,104px)}
+ .fgrid a{padding-block:10px}
+}
+.js-mreveal .hero::before{bottom:auto;height:110vh}
+.js-mreveal .hero.mscan .pin:not(.lit){animation:none;opacity:0}
+.js-mreveal #hphoto::after{height:56px;bottom:-56px;background:linear-gradient(180deg,var(--nuit),transparent)}
+@media(min-width:901px){.dots{display:none!important}}
