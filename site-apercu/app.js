@@ -58,9 +58,6 @@ if (rot.length > 1 && !calm) {
 const hp = $('#hphoto');
 if (hp) {
   const pins = $$('.pin', hp), box = $('.hpins', hp);
-  const sm = () => hp.clientWidth < 600;
-  const place = () => pins.forEach(p => { if (p.dataset.xm) p.style.left = (sm() ? p.dataset.xm : p.dataset.x) + '%'; });
-  place(); addEventListener('resize', place);
   pins.forEach(p => {
     const on = () => { box.classList.add('f'); pins.forEach(q => q.classList.toggle('on', q === p)); };
     const off = () => { box.classList.remove('f'); pins.forEach(q => q.classList.remove('on')); };
@@ -249,91 +246,15 @@ $$('.yr').forEach(y => y.textContent = new Date().getFullYear());
   gsap.registerPlugin(ScrollTrigger);
   const mm = gsap.matchMedia();
   mm.add('(min-width: 901px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)', () => {
-    /* Accueil : l'immeuble se dévoile, technologie par technologie */
-    const hero = document.querySelector('.hero'), ph = document.getElementById('hphoto');
-    if (hero && ph && hero.querySelector('.rcaps')) {
-      document.documentElement.classList.add('js-reveal');
-      const q = sel => [...hero.querySelectorAll(sel)];
-      const intro = hero.querySelector('.rintro span');
-      if (intro && !intro.dataset.split) { intro.innerHTML = intro.textContent.trim().split(/\s+/).map(w => '<b class="w">' + w + '</b>').join(' '); intro.dataset.split = 1; }
-      q('.hlayers .draw').forEach(p => { p.setAttribute('pathLength', 1); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1; });
-      const order = ['incendie', 'video', 'acces', 'interphonie', 'intrusion'];
-      const pinOf = k => hero.querySelector('.pin[href="' + ({ incendie: 'incendie.html', video: 'videosurveillance.html', acces: 'controle-acces.html', interphonie: 'interphonie.html', intrusion: 'anti-intrusion.html' })[k] + '"]');
-      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: '+=560%', pin: true, scrub: .7, anticipatePin: 1, invalidateOnRefresh: true } });
-      tl.to(['.hero h1', '.hero .lead'], { opacity: 0, y: -40, duration: 1, stagger: .12 }, 0)
-        .to('.hintro', { autoAlpha: 0, y: -40, duration: 1 }, .24)
-        .fromTo('.pin', { autoAlpha: 1 }, { autoAlpha: 0, duration: .6, immediateRender: false }, 0)
-        .to('#hphoto > img:first-child', { filter: 'brightness(.3) saturate(.15) contrast(1.05)', duration: 1.4 }, .2)
-        .fromTo('.hscan', { clipPath: 'inset(0 100% 0 0)', autoAlpha: 1 }, { clipPath: 'inset(0 0% 0 0)', duration: 1.8 }, .5)
-        .fromTo('.hline', { left: '0%', autoAlpha: 1 }, { left: '100%', duration: 1.8, immediateRender: false }, .5)
-        .to('.hline', { autoAlpha: 0, duration: .2 })
-        .to('.rintro', { autoAlpha: 1, duration: .1 }, '-=.6')
-        .fromTo('.rintro .w', { opacity: .12, color: '#F05A9C' }, { opacity: 1, stagger: .14, duration: .3 })
-        .to('.rintro .w', { color: '#ffffff', stagger: .14, duration: .3 }, '<.25')
-        .to('.hscan', { opacity: .75, duration: .8 }, '<')
-        .to('.rintro', { autoAlpha: 0, y: -30, duration: .5 }, '+=.8');
-      order.forEach((k, n) => {
-        const cap = hero.querySelector('.rcap[data-ly="' + k + '"]'), ly = hero.querySelector('.ly[data-ly="' + k + '"]'), pin = pinOf(k);
-        const prev = order.slice(0, n).map(x => hero.querySelector('.ly[data-ly="' + x + '"]'));
-        tl.fromTo(cap, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .5 })
-          .fromTo(ly, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 }, '<')
-          .to(ly.querySelectorAll('.draw'), { strokeDashoffset: 0, duration: 1, stagger: .1 }, '<')
-          .to(pin, { autoAlpha: 1, duration: .4 }, '<.2');
-        if (prev.length) tl.to(prev, { opacity: .3, duration: .4 }, '<');
-        tl.to({}, { duration: .9 }).to(cap, { autoAlpha: 0, y: -30, duration: .4 });
-      });
-      tl.to('.ly', { opacity: 1, duration: .5 })
-        .fromTo('.rend', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .6 }, '<')
-        .to({}, { duration: .8 });
-    }
     const sec = document.getElementById('parcours'); if (!sec) return;
     const track = sec.querySelector('.ptrack'), vp = sec.querySelector('.pviewport'), bar = sec.querySelector('.pbar i');
     sec.classList.add('js-pin');
     const dist = () => Math.max(0, track.scrollWidth - vp.clientWidth + parseFloat(getComputedStyle(vp).paddingLeft) * 2);
     const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .8, invalidateOnRefresh: true, anticipatePin: 1 } });
     tl.to(track, { x: () => -dist(), ease: 'none' }, 0).to(bar, { scaleX: 1, ease: 'none' }, 0);
-    return () => { sec.classList.remove('js-pin'); document.documentElement.classList.remove('js-reveal'); };
+    return () => { sec.classList.remove('js-pin'); };
   });
   window.addEventListener('load', () => ScrollTrigger.refresh());
-})();
-
-/* Mobile : l'immeuble se dévoile au défilement (sans épinglage) */
-(function () {
-  const hero = document.querySelector('.hero'), ph = document.getElementById('hphoto');
-  if (!hero || !ph || !hero.querySelector('.rcaps')) return;
-  const mq = matchMedia('(max-width: 900px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)');
-  const caps = [...hero.querySelectorAll('.rcap')];
-  const order = ['incendie', 'video', 'acces', 'interphonie', 'intrusion'];
-  const page = { incendie: 'incendie.html', video: 'videosurveillance.html', acces: 'controle-acces.html', interphonie: 'interphonie.html', intrusion: 'anti-intrusion.html' };
-  const lys = order.map(k => hero.querySelector('.ly[data-ly="' + k + '"]'));
-  const pins = order.map(k => hero.querySelector('.pin[href="' + page[k] + '"]'));
-  hero.querySelectorAll('.hlayers .draw').forEach(p => p.setAttribute('pathLength', 1));
-  let cur = -2, raf = 0;
-  function set(i) {
-    if (i === cur) return; cur = i;
-    hero.classList.toggle('mscan', i >= 0);
-    caps.forEach((c, n) => c.classList.toggle('cur', n === i));
-    order.forEach((k, n) => {
-      const step = n + 1, on = i === step, past = i > step || i === 6;
-      lys[n].classList.toggle('on', on || i === 6); lys[n].classList.toggle('past', past && i !== 6);
-      if (pins[n]) pins[n].classList.toggle('lit', i >= step);
-    });
-  }
-  function tick() {
-    raf = 0; const line = innerHeight * .62; let i = -1;
-    caps.forEach((c, n) => { if (c.getBoundingClientRect().top < line) i = n; });
-    set(i);
-  }
-  const hh = () => document.documentElement.style.setProperty('--hh', (document.getElementById('hd') || {}).offsetHeight + 'px');
-  const onS = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  function apply() {
-    const on = mq.matches;
-    document.documentElement.classList.toggle('js-mreveal', on);
-    if (on) { hh(); addEventListener('scroll', onS, { passive: true }); addEventListener('resize', hh); cur = -2; tick(); }
-    else { removeEventListener('scroll', onS); hero.classList.remove('mscan'); lys.forEach(l => l && l.classList.remove('on', 'past')); caps.forEach(c => c.classList.remove('cur')); }
-  }
-  mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
-  apply();
 })();
 
 /* Carrousels tactiles : points de position */
