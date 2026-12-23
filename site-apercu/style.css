@@ -761,3 +761,6 @@ p{text-wrap:pretty}
 .js-mreveal .scn{opacity:0;transition:opacity .25s,visibility 0s .25s}.js-mreveal .scn.vu{opacity:1;visibility:visible;transition:opacity .25s}
 .js-mreveal .hskip{position:sticky;display:table;bottom:14px;margin:-44px auto 0;line-height:44px;opacity:0;visibility:hidden}.js-mreveal .hero.scene .hskip{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){.hpins .pin{opacity:1}}
+/* fluidité : calques séparés, pas d'animation dans les scènes masquées */
+:is(.js-reveal,.js-mreveal) :is(.hsc,.hscrim){will-change:transform}
+.scn:not(.vu):not([style*="inherit"]) .ondes circle{animation:none}

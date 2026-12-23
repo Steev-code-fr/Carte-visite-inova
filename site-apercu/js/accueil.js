@@ -40,11 +40,12 @@
     if (mob) { x = Math.min(0, Math.max(VW - IW * s, x)); y = Math.min(0, Math.max(VH - IH * s, y)); }
     return { s, x, y };
   }
+  let pinsLoin = false;                                 // pictos masqués : inutile de les déplacer
   function applique() {
     const { s, x, y } = cadre(pose);
     cam.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(s / K).toFixed(5)})`;
     monde.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(5)})`);
-    pins.forEach(o => { o.el.style.left = (x + o.p[0] * s).toFixed(1) + 'px'; o.el.style.top = (y + o.p[1] * s).toFixed(1) + 'px'; });
+    if (mob || !hero.classList.contains('scene') || !pinsLoin) pins.forEach(o => { o.el.style.left = (x + o.p[0] * s).toFixed(1) + 'px'; o.el.style.top = (y + o.p[1] * s).toFixed(1) + 'px'; });
     tags.forEach(t => {
       if (t.s.style.visibility !== 'inherit' && !t.s.classList.contains('vu')) return;   // seule la scène visible est recalculée
       const k = (t.a === 'v' && mob ? .84 : 1) / s, dy = t.a === 'v' ? -t.h / 2 : -17; let dx = t.a === 'c' ? -t.w / 2 : 0;
@@ -134,6 +135,9 @@
   const mm = gsap.matchMedia();
   const net = () => { $$('.vu', svg).forEach(g => g.classList.remove('vu')); gsap.set([cam, ...pins.map(p => p.el)], { clearProps: 'all' }); hero.classList.remove('scene'); repere(''); };
 
+  /* images décodées d'avance : pas d'accroc au premier défilement */
+  $$('img', cam).forEach(i => i.decode && i.decode().catch(() => {}));
+
   /* ---------- ordinateur ---------- */
   mm.add('(min-width: 901px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)', () => {
     root.classList.add('js-reveal'); mesure(); taille(false); Object.assign(pose, depart()); applique();
@@ -147,8 +151,8 @@
         onRefreshInit: () => { taille(false); mesure(); }
       },
       onUpdate() {
-        applique(); const n = tl.time();
-        hero.classList.toggle('scene', n > .12 && n < fin + .5); if (n > .12) hero.classList.add('vue');
+        const n = tl.time(); pinsLoin = n > .8 && n < fin;
+        hero.classList.toggle('scene', n > .12 && n < fin + .5); applique(); if (n > .12) hero.classList.add('vue');
         let c = ''; if (n < fin) ORDRE.forEach(k => { if (n >= etapes[k] - .3) c = k; }); repere(c);
       }
     });
