@@ -239,7 +239,7 @@ $$('.yr').forEach(y => y.textContent = new Date().getFullYear());
   if (!window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
+  mm.add('(min-width: 901px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)', () => {
     /* Accueil : l'immeuble se dévoile, technologie par technologie */
     const hero = document.querySelector('.hero'), ph = document.getElementById('hphoto');
     if (hero && ph && hero.querySelector('.rcaps')) {
@@ -292,7 +292,7 @@ $$('.yr').forEach(y => y.textContent = new Date().getFullYear());
 (function () {
   const hero = document.querySelector('.hero'), ph = document.getElementById('hphoto');
   if (!hero || !ph || !hero.querySelector('.rcaps')) return;
-  const mq = matchMedia('(max-width: 900px) and (prefers-reduced-motion: no-preference)');
+  const mq = matchMedia('(max-width: 900px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)');
   const caps = [...hero.querySelectorAll('.rcap')];
   const order = ['incendie', 'video', 'acces', 'interphonie', 'intrusion'];
   const page = { incendie: 'incendie.html', video: 'videosurveillance.html', acces: 'controle-acces.html', interphonie: 'interphonie.html', intrusion: 'anti-intrusion.html' };

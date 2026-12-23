@@ -734,3 +734,21 @@ p{text-wrap:pretty}
 .js-mreveal .hero.mscan .pin:not(.lit){animation:none;opacity:0}
 .js-mreveal #hphoto::after{height:56px;bottom:-56px;background:linear-gradient(180deg,var(--nuit),transparent)}
 @media(min-width:901px){.dots{display:none!important}}
+
+/* ===== V8.1 : corrections après contrôle ===== */
+/* Tablette : textes alignés sur la colonne de gauche */
+.js-mreveal .hero .hg{align-items:stretch}
+.js-mreveal .hero .lead,.js-mreveal .hero .hintro{margin-inline:0;align-self:flex-start}
+/* Petits écrans d'ordinateur : titre, texte et boutons visibles sans défiler */
+@media(min-width:901px) and (max-height:780px){
+ .js-reveal .hero{min-height:560px;padding-top:72px}
+ .js-reveal .hero .hg{min-height:calc(100vh - 72px)}
+ .js-reveal #hphoto{max-height:calc(100vh - 88px);width:auto;justify-self:end}
+ .js-reveal .hero h1{font-size:min(6vw,9.6vh)}
+ .js-reveal .hero .lead{margin-top:20px;font-size:17px}
+ .js-reveal .hero .hintro .cta{margin-top:24px}
+}
+/* Mobile : le bouton flottant ne couvre plus les liens légaux */
+@media(max-width:1020px){footer{padding-bottom:104px}}
+/* Sans animation (téléphone couché, mouvement réduit) : la vue en contours reste masquée */
+html:not(.js-reveal):not(.js-mreveal) .hphoto .hscan{display:none}
