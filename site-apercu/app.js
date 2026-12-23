@@ -12,10 +12,17 @@ const store = {
 
 /* menu, sous-menu */
 const nav = $('#nav'), menu = $('#menu'), dd = $('.dd'), ddb = $('.ddb');
-menu.addEventListener('click', () => { const o = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', o); });
-ddb.addEventListener('click', e => { e.stopPropagation(); const o = dd.classList.toggle('open'); ddb.setAttribute('aria-expanded', o); });
-document.addEventListener('click', e => { if (!dd.contains(e.target)) { dd.classList.remove('open'); ddb.setAttribute('aria-expanded', false); } });
-$$('#nav a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); menu.setAttribute('aria-expanded', false); dd.classList.remove('open'); }));
+function setMenu(o) { nav.classList.toggle('open', o); menu.setAttribute('aria-expanded', o); menu.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu'); }
+function setSub(o) { dd.classList.toggle('open', o); ddb.setAttribute('aria-expanded', o); }
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (dd.classList.contains('open')) { setSub(false); ddb.focus(); }
+  else if (nav.classList.contains('open')) { setMenu(false); menu.focus(); }
+});
+ddb.addEventListener('click', e => { e.stopPropagation(); setSub(!dd.classList.contains('open')); });
+document.addEventListener('click', e => { if (!dd.contains(e.target)) setSub(false); if (!nav.contains(e.target) && !menu.contains(e.target)) setMenu(false); });
+$$('#nav a').forEach(a => a.addEventListener('click', () => { setMenu(false); setSub(false); }));
 
 /* barre de progression, en-tête, bouton flottant */
 const prog = $('#prog'), hd = $('#hd'), fcta = $('#fcta'), devisEl = $('#devis');
@@ -153,7 +160,7 @@ if (f) {
       if ($('#nom').value.trim().length < 2) fail($('#nom'), 'Indiquez votre nom.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#mail').value.trim())) fail($('#mail'), 'Adresse e-mail invalide.');
       if ($('#tel').value.replace(/\D/g, '').length < 10) fail($('#tel'), 'Numéro à 10 chiffres.');
-      if (ok && !$('#rgpd').checked) say('Merci de cocher la case de consentement.');
+      if (ok && !$('#rgpd').checked) say('Merci de cocher la case sur la politique de confidentialité.');
     }
     if (first) first.focus();
     return ok;
@@ -191,6 +198,7 @@ if (f) {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   f.addEventListener('submit', async e => {
     e.preventDefault();
+    if (cur < 3) { next.click(); return; } // touche Entrée avant la dernière étape
     if (!check(3) || $('#botcheck').checked) return;
     const d = data(), sys = d.systemes.join(', ');
     const ta = $('[name=prestation]:checked').dataset.ta;
@@ -219,7 +227,8 @@ if (f) {
     $('#recap').innerHTML = rows.filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
     sets.forEach(s => s.hidden = true);
     $('#navf').hidden = true; $('.bar', f).hidden = true; msg.hidden = true;
-    $('#done').hidden = false; $('#prev-note').hidden = !preview;
+    if (preview) $('#done-t').textContent = 'Aperçu : votre demande n\'a pas été envoyée.';
+    $('#done').hidden = false; $('#prev-note').hidden = !preview; $('#done-t').focus({ preventScroll: true }); $('#devis').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     steps.forEach(l => { l.classList.remove('on'); l.classList.add('ok'); });
     try { localStorage.removeItem(DRAFT); } catch (x) {}
   });

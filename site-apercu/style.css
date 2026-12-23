@@ -752,3 +752,5 @@ p{text-wrap:pretty}
 @media(max-width:1020px){footer{padding-bottom:104px}}
 /* Sans animation (téléphone couché, mouvement réduit) : la vue en contours reste masquée */
 html:not(.js-reveal):not(.js-mreveal) .hphoto .hscan{display:none}
+.vh-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#done-t:focus{outline:0}
